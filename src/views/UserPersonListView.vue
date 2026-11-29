@@ -71,7 +71,6 @@ let updatePerson = reactive({
 //   personStoryIdx: 0,
 //   arrayRelated: []
 // };
-console.log('UserPersonListView Passed Person: ', JSON.stringify(navStore.savedPerson));
 const idxMetadataPerson = userData.metadataTypeByMetadata.findIndex((el) => el.metadataType === "Person");
 if (idxMetadataPerson < 0){
     errorsStore.arrayErrors.push({ msg: `Internal memory error for Metadata Type Person`, param: '' });
@@ -656,6 +655,9 @@ function openList(listLink) {
 }
 // Initialise Screen
 function initScreen(initAction, uiId = null) {
+    if (uiId === null) {
+        uiId = userData.getNextInteractionId()
+    }
     if ((navStore.savedPerson.personIndex > -1) && (initAction == '')) {
         switch (navStore.savedPerson.action) {
             case 'Load':
@@ -779,7 +781,9 @@ function hasBirthAndDeathYears(personName) {
     return /\bb\.\s*\d{4}\b/i.test(personName) && /\bd\.\s*\d{4}\b/i.test(personName)
 }
 // Initaliase
-initScreen('', userData.getNextInteractionId());
+const uiId = userData.getCurrentInteractionId()
+console.log(`UserPersonListView/Start ${uiId} Passed Person: `, JSON.stringify(navStore.savedPerson));
+initScreen('', uiId);
 // console.log("UserPersonListView - persons ", userData.metadataTypeByMetadata[idxMetadataPerson].arrayMetadata);
 //
 </script>

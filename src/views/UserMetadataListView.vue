@@ -109,7 +109,7 @@ async function getArticleLinks(idxType, idxMetadataValue, uiId) {
     console.log(`UserMetadataListView/getArticleLinks ${uiId} fetching metadata type:`, userData.metadataTypeByMetadata[idxType].metadataType, 'value index:', idxMetadataValue)
     triggerGetArticleLinks = true
     errorsStore.arrayErrors = [];
-    const url = '/streamTrove/MetadataLinks/' + userData.metadataTypeByMetadata[idxType].metadataType + ':' + idxMetadataValue + '?uiInteractionId=' + uiId;
+    const url = '/metadata/' + encodeURIComponent(userData.metadataTypeByMetadata[idxType].metadataType + ':' + idxMetadataValue) + '/linked-articles?uiInteractionId=' + uiId;
     console.log(`UserMetadataListView/getArticleLinks ${uiId} url:`, url)
     const options = {
         method: "get",
@@ -122,11 +122,12 @@ async function getArticleLinks(idxType, idxMetadataValue, uiId) {
     };
     const data = await useDoFetch('metadatarticleLinks', url, options, uiId);
     if (typeof data != 'boolean'){
-        console.log(`UserMetadataListView/getArticleLinks ${uiId} received data:`, JSON.stringify(data))
+        const eventUiId = data.finalInteractionId || uiId;
+        console.log(`UserMetadataListView/getArticleLinks ${eventUiId} received data:`, JSON.stringify(data))
         // Update Dup-licate and Ignored modifier
         if (data.linkedArticleUrls.arrayArticleUrls.length > 0) {
             userData.metadataTypeByMetadata[idxType].arrayMetadata[idxMetadataValue].articleListArray = data.linkedArticleUrls.arrayArticleUrls
-            console.log(`UserMetadataListView/getArticleLinks ${uiId} updated articleListArray:`, JSON.stringify(userData.metadataTypeByMetadata[idxType].arrayMetadata[idxMetadataValue]))
+            console.log(`UserMetadataListView/getArticleLinks ${eventUiId} updated articleListArray:`, JSON.stringify(userData.metadataTypeByMetadata[idxType].arrayMetadata[idxMetadataValue]))
         }
     }
 }

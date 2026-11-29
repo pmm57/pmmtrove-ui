@@ -1143,7 +1143,7 @@ function waitSearch(started, uiId) {
         if (started) awaitingFirstBatch = true;
         if (searchSource && searchSourceName === searchName && searchSource.readyState !== EventSource.CLOSED) return;
         closeSearchSource();
-        var streamName = import.meta.env.VITE_SERVER_URL + '/streamTrove/loadSearch/' + searchName;
+        var streamName = import.meta.env.VITE_SERVER_URL + '/streamTrove/loadSearch/' + searchName+ '?uiInteractionId=' + uiId;
         // console.log(streamName);
         var source = new EventSource(streamName, { withCredentials: true });
         searchSource = source;
@@ -1290,7 +1290,7 @@ function chgVisiblePage(by) {
         };
         // console.log(options);
         useDoFetch('Search', "/searchTrove/nextPage", options, uiId)
-        waitSearch(false);
+        waitSearch(false, uiId);
     }
 }
 //

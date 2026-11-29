@@ -30,9 +30,6 @@ const idxViewed = ref(0)
 idxViewed.value = userData.viewedArticles.findIndex((viewedArticle) =>
     viewedArticle.ViewedArticleListId == navStore.listId &&
     viewedArticle.ViewedArticleId == navStore.articleId)
-console.log(`EditArticle Start navStore.articleid:%s ListIdx:%s ListArticleIdx:%s ListArticleViewdIdx:%s  ViewedArticleId:%s`,
-   navStore.articleId, idxList.value, idxListArticle.value, idxViewed.value, userData.viewedArticles[idxViewed.value].ViewedArticleId )
-// console.log(`userData.viewedArticles:%s`, userData.viewedArticles)
 const disableUpdate = ref(true)
 const showModalEntities = ref(false)
 const showModalDuplicates = ref(false)
@@ -832,8 +829,8 @@ function openTroveArticle() {
 //
 // load of An Article - they will be SSE'd to App.vue
 //
-function loadArticle(firstLoad) {
-    const uiId = userData.getNextInteractionId()
+function loadArticle(firstLoad, uiId = '') {
+    if (!uiId) uiId = userData.getNextInteractionId()
     console.log(`EditArticle/loadArticle ${uiId} entry firstLoad:%s articleId:%s`, firstLoad, navStore.articleId)
     
     if (!firstLoad) {
@@ -1236,11 +1233,15 @@ function parseHTMLFragment(htmlString) {
     const doc = parser.parseFromString(htmlString, 'text/html')
     return doc.body // detached DOM tree
 }
+const uiId = userData.getCurrentInteractionId()
+console.log(`EditArticle/Start ${uiId} navStore.articleid:%s ListIdx:%s ListArticleIdx:%s ListArticleViewdIdx:%s  ViewedArticleId:%s`,
+   navStore.articleId, idxList.value, idxListArticle.value, idxViewed.value, userData.viewedArticles[idxViewed.value].ViewedArticleId )
+// console.log(`userData.viewedArticles:%s`, userData.viewedArticles)
 // Create clean Text for later
 cleanOriginalText = ocrHygieneCore(userData.viewedArticles[idxViewed.value].ViewedArticleOriginalText);
 // console.log(`EditArticle loadArticleText Snips Front %s`, userData.viewedArticles[idxViewed.value].ViewedArticleSnips)
 if (userData.viewedArticles[idxViewed.value].ViewedArticleSnips.length > 0) {
-    console.log(`EditArticle Load %s`, userData.viewedArticles[idxViewed.value].ViewedArticleSnips)
+    console.log(`EditArticle/Start ${uiId} Load %s`, userData.viewedArticles[idxViewed.value].ViewedArticleSnips)
     // const inSnipf = userData.viewedArticles[idxViewed.value].ViewedArticleSnips.replaceAll("snips", "snipf")
     // const inSnips = JSON.parse(inSnipf.replaceAll("snipe", "snipb"))
     const inSnips = JSON.parse(userData.viewedArticles[idxViewed.value].ViewedArticleSnips)
@@ -1263,11 +1264,11 @@ if (userData.viewedArticles[idxViewed.value].ViewedArticleSnips.length > 0) {
     }
 }
 articleSnipsOld = [...articleSnips]; // Preserve for Cancel Select
-console.log(`EditArticle Loaded articleSnips %s`, JSON.stringify(articleSnips))
-loadArticleText();
+console.log(`EditArticle/Start ${uiId} Loaded articleSnips %s`, JSON.stringify(articleSnips))
+loadArticleText(uiId);
 activeScrollMode.value = ''
 activeScrollIndex.value = 1
-loadArticle(true)
+loadArticle(true, uiId)
 //
 if (userData.viewedArticles[idxViewed.value].ViewedArticleSelectedText.length > 0) {
     showTroveText.value = false;
