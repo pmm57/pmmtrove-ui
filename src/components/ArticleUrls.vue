@@ -4,10 +4,13 @@ import { useNavBarStore } from '@/stores/navbar';
 const navStore = useNavBarStore();
 import { useRouter } from 'vue-router';
 const router = useRouter();
+import { useUserDataStore } from '@/stores/userdata'
+const userData = useUserDataStore()
 // console.log("ArticleUrls", JSON.stringify(props))
 //
 function openArticle(articleLink) {
-    console.log('ArticleUrls/openArticle ', JSON.stringify(articleLink))
+    const uiId = userData.getNextInteractionId()
+    console.log(`ArticleUrls/openArticle ${uiId}`, JSON.stringify(articleLink))
     navStore.listId = articleLink.troveListId;
     navStore.listHref = "/userListPage";
     navStore.listTabTitle = "List " + navStore.listId;
